@@ -1,14 +1,15 @@
 { pkgs, fetchFromGitHub }:
 
 let
-  rev = "95e75aa6a75cdec168affaf97a2da72196bdfbd7";
+  rev = "eed304d7bf0a9a73d4e719bd4a59d1b1978c72e8";
   src = fetchFromGitHub {
     owner = "ErodeesFleurs";
     repo = "Asterbound";
     inherit rev;
-    hash = "sha256-MSfIGF6NPcj0MQXkk5JxjihYMzH3LiQZweZWBDcefJ0=";
+    hash = "sha256-eoJoaw33z2GocGY9iTjj3lpZyWIiSMdijLXQXAbO6l0=";
   };
   dependencies = import "${src}/nix/dependencies.nix" { inherit pkgs; };
+  cmakeNativeStd = pkgs.lib.versionAtLeast pkgs.cmake.version "4.5";
 in
 assert pkgs.lib.assertMsg (
   pkgs.lib.versionAtLeast dependencies.libcpr.version "1.14.2"
@@ -28,6 +29,29 @@ assert pkgs.lib.assertMsg (
       substituteInPlace source/CMakeLists.txt \
         --replace-fail 'find_package(cpr 1.14.2 CONFIG REQUIRED)' \
         'find_package(cpr ${dependencies.libcpr.version} CONFIG REQUIRED)'
+    '' + pkgs.lib.optionalString cmakeNativeStd ''
+      substituteInPlace cmake/StarStd.cmake \
+        --replace-fail 'add_library(star_std STATIC)
+target_sources(star_std PUBLIC FILE_SET CXX_MODULES
+  BASE_DIRS "''${std_module_directory}" FILES "''${std_module_source}")
+# std is a standard-library module, not a project-defined reserved name.
+target_compile_options(star_std PRIVATE -Wno-reserved-module-identifier)
+target_link_libraries(star_std PRIVATE star_build_config)
+# Clang requires standard-library BMIs and their importers to agree on these
+# language features, including importers that do not link star_build_config.
+target_compile_options(star_std PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:-fno-rtti;-fno-exceptions>")
+set_target_properties(star_std PROPERTIES CXX_SCAN_FOR_MODULES ON)' \
+        'add_library(star_std INTERFACE)
+target_compile_options(star_std INTERFACE "$<$<COMPILE_LANGUAGE:CXX>:-fno-rtti;-fno-exceptions>")'
+    '';
+    # CMake 4.5 discovers import std itself; use the same xclang manifest,
+    # with only one BMI provider and the project's existing glibc header shims.
+    cmakeFlags = (old.cmakeFlags or [ ]) ++ pkgs.lib.optionals cmakeNativeStd [
+      (pkgs.lib.cmakeFeature "CMAKE_CXX_STDLIB_MODULES_JSON"
+        "${dependencies.stdenv.cc.bundledRuntime}/${dependencies.stdenv.hostPlatform.config}/usr/lib/libc++.modules.json")
+    ];
+    preConfigure = (old.preConfigure or "") + pkgs.lib.optionalString cmakeNativeStd ''
+      export CXXFLAGS="''${CXXFLAGS-} -isystem ${src}/cmake/standard_headers"
     '';
     # Upstream exports every executable symbol. Its static mimalloc new operators
     # then interpose on Mesa/LLVM's libstdc++ without matching scalar deletes,
