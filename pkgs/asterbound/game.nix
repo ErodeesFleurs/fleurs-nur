@@ -1,12 +1,12 @@
 { pkgs, fetchFromGitHub }:
 
 let
-  rev = "48fd6c2a0aacf127484ad9c3ca399c570aba71d9";
+  rev = "95e75aa6a75cdec168affaf97a2da72196bdfbd7";
   src = fetchFromGitHub {
     owner = "ErodeesFleurs";
     repo = "Asterbound";
     inherit rev;
-    hash = "sha256-AWYTpvTFkuMHiSIQvIaQI6WIybBtcaw4BjZ0KAw7AMo=";
+    hash = "sha256-MSfIGF6NPcj0MQXkk5JxjihYMzH3LiQZweZWBDcefJ0=";
   };
   dependencies = import "${src}/nix/dependencies.nix" { inherit pkgs; };
 in
