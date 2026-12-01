@@ -1,34 +1,44 @@
 { pkgs, fetchFromGitHub }:
 
 let
-  rev = "eed304d7bf0a9a73d4e719bd4a59d1b1978c72e8";
+  rev = "9a4039429a9b5eb1030f45b8a7be7fd16737ef89";
   src = fetchFromGitHub {
     owner = "ErodeesFleurs";
     repo = "Asterbound";
     inherit rev;
-    hash = "sha256-eoJoaw33z2GocGY9iTjj3lpZyWIiSMdijLXQXAbO6l0=";
+    hash = "sha256-HAPcTXfZcUYa8vAw0t1ZTXeP7xYVrMSj77s4iUUaMks=";
   };
   dependencies = import "${src}/nix/dependencies.nix" { inherit pkgs; };
+  # The engine inlines xxHash and requires these exact headers.
+  xxhash = pkgs.xxhash.overrideAttrs (_: rec {
+    version = "0.8.3";
+    cmakeDir = "../cmake_unofficial";
+    src = fetchFromGitHub {
+      owner = "Cyan4973";
+      repo = "xxHash";
+      tag = "v${version}";
+      hash = "sha256-h6kohM+NxvQ89R9NEXZcYBG2wPOuB4mcyPfofKrx9wQ=";
+    };
+  });
   cmakeNativeStd = pkgs.lib.versionAtLeast pkgs.cmake.version "4.5";
 in
-assert pkgs.lib.assertMsg (
-  pkgs.lib.versionAtLeast dependencies.libcpr.version "1.14.2"
-) "Asterbound requires CPR 1.14.2 or newer.";
 # Keep the compiler, static C++ dependencies, Lua patches and checks together.
 # Replacing upstream's whole CMakeLists breaks its C++23/runtime contract.
 (pkgs.callPackage "${src}/nix/asterbound.nix" {
-  inherit src dependencies;
+  inherit src dependencies xxhash;
   stdenv = dependencies.stdenv;
   sourceIdentifier = builtins.substring 0 7 rev;
   steamSupport = pkgs.stdenv.hostPlatform.isx86_64;
 }).overrideAttrs
   (old: {
-    # CPR's SamePatchVersion policy rejects newer releases. Preserve the
-    # minimum above, but request the actual matching headers/library version.
+    # Only the installed Vulkan regression uses installed fonts/shaders.
     postPatch = (old.postPatch or "") + ''
-      substituteInPlace source/CMakeLists.txt \
-        --replace-fail 'find_package(cpr 1.14.2 CONFIG REQUIRED)' \
-        'find_package(cpr ${dependencies.libcpr.version} CONFIG REQUIRED)'
+      substituteInPlace source/test/CMakeLists.txt \
+        --replace-fail \
+'target_compile_definitions(renderer_regression_tests PRIVATE
+    "STAR_BUNDLED_FONTS=\"''${PROJECT_SOURCE_DIR}/../assets/asterbound\"")' \
+'target_compile_definitions(renderer_regression_tests PRIVATE
+    "STAR_BUNDLED_FONTS=\"${builtins.placeholder "out"}/share/asterbound/assets/asterbound\"")'
     '' + pkgs.lib.optionalString cmakeNativeStd ''
       substituteInPlace cmake/StarStd.cmake \
         --replace-fail 'add_library(star_std STATIC)
@@ -55,13 +65,17 @@ target_compile_options(star_std INTERFACE "$<$<COMPILE_LANGUAGE:CXX>:-fno-rtti;-
     '';
     # Upstream exports every executable symbol. Its static mimalloc new operators
     # then interpose on Mesa/LLVM's libstdc++ without matching scalar deletes,
-    # causing an invalid free during GL driver initialization.
+    # causing an invalid free during graphics driver initialization.
     env = (old.env or { }) // {
       NIX_LDFLAGS = (old.env.NIX_LDFLAGS or "") + " --exclude-libs=ALL";
     };
     # Only the final package installs game launchers. Do not leave the upstream
     # JSON-interpolating/shared-config scripts reachable through passthru.heavy.
-    postInstall = (old.postInstall or "") + ''
+    postInstall = (old.postInstall or "") + pkgs.lib.optionalString
+      (old.passthru.withTests && old.passthru.guiSupport && pkgs.stdenv.hostPlatform.isLinux) ''
+      # Upstream builds this native regression target but does not install it.
+      install -m755 ../dist/renderer_regression_tests "$out/libexec/renderer_regression_tests"
+    '' + ''
       rm "$out/bin/asterbound" "$out/bin/asterbound_server"
     '';
     meta =

@@ -10,6 +10,8 @@
   python3,
   runCommand,
   mesa,
+  xorg-server,
+  vulkan-validation-layers,
   starboundAssetsPath ? null,
   storageDir ? null,
   logDir ? null,
@@ -87,15 +89,25 @@ stdenvNoCC.mkDerivation {
         ${bash}/bin/bash ${lib.makeBinPath [ coreutils jq ]}
       touch "$out"
     '';
-    tests.driver-initialization = runCommand "asterbound-driver-initialization" { } ''
-      export HOME="$TMPDIR"
-      ${game}/libexec/asterbound -version > baseline
-      # Force the real GLX vendor/LLVM initialization, without a display or
-      # commercial assets. Previously this crashed before main with SIGSEGV.
-      env __GLX_VENDOR_LIBRARY_NAME=mesa LD_LIBRARY_PATH=${lib.getLib mesa}/lib \
-        ${game}/libexec/asterbound -version > actual
-      cmp baseline actual
-      cp actual "$out"
+    tests.driver-initialization = runCommand "asterbound-driver-initialization" {
+      nativeBuildInputs = [ python3 xorg-server ];
+    } ''
+      export LD_LIBRARY_PATH=${lib.getLib mesa}/lib
+      export VK_DRIVER_FILES=${lib.getLib mesa}/share/vulkan/icd.d/lvp_icd.${stdenvNoCC.hostPlatform.parsed.cpu.name}.json
+      export VK_LAYER_PATH=${vulkan-validation-layers}/share/vulkan/explicit_layer.d
+      # Exercise the real engine and Mesa/LLVM with synchronization validation,
+      # on an authenticated private Xvfb with GLX disabled and no commercial assets.
+      python ${game.src}/scripts/ci/linux/with-test-display.py \
+        ${game}/libexec/renderer_regression_tests --gtest_output=xml:results.xml \
+        > "$out" 2>&1 || { cat "$out"; exit 1; }
+      python - <<'PY'
+      import xml.etree.ElementTree as ET
+      result = ET.parse("results.xml").getroot()
+      assert int(result.attrib["tests"]) > 0, "No Vulkan tests ran"
+      assert not result.findall(".//skipped"), "Vulkan tests were skipped"
+      assert int(result.attrib["failures"]) == 0, "Vulkan pixel/validation failures"
+      assert int(result.attrib["errors"]) == 0, "Vulkan test errors"
+      PY
     '';
   };
   meta = game.meta // {

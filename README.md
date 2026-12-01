@@ -79,18 +79,15 @@ Available options
 ## Asterbound packaging
 
 The engine is pinned to [ErodeesFleurs/Asterbound](https://github.com/ErodeesFleurs/Asterbound)
-at full revision `eed304d7bf0a9a73d4e719bd4a59d1b1978c72e8`,
-with source hash `sha256-eoJoaw33z2GocGY9iTjj3lpZyWIiSMdijLXQXAbO6l0=`.
+at full revision `9a4039429a9b5eb1030f45b8a7be7fd16737ef89`,
+with source hash `sha256-HAPcTXfZcUYa8vAw0t1ZTXeP7xYVrMSj77s4iUUaMks=`.
 `pkgs/asterbound/game.nix` defines the source pin. The pinned source's
-`version.json` records the independent product version `0.1.5.1`, bundled asset
-version `0.1.5.1`, and base Starbound version `1.4.4`; these are not interchangeable.
+`version.json` records the independent product version `0.1.5.2`, bundled asset
+version `0.1.5.2`, and base Starbound version `1.4.4`; these are not interchangeable.
 The package version is read by upstream `nix/asterbound.nix`, not duplicated in
 the wrapper. Packaging imports that source's `nix/dependencies.nix` and
 `nix/asterbound.nix` with the caller's nixpkgs rather than maintaining a second
 dependency/build recipe.
-For CPR, packaging preserves upstream's minimum version `1.14.2` and requests
-the actual dependency version in CMake. CPR's `SamePatchVersion` package policy
-otherwise rejects newer caller-provided releases such as `1.15.1`.
 With CMake 4.5 or newer, packaging also supplies that same xclang toolchain's
 standard-library module manifest and lets CMake provide the sole `std` BMI.
 Importers retain upstream's language options, and BMI compilation uses the
@@ -99,9 +96,10 @@ The wrapper's `passthru.heavy` exposes raw binaries, tools and assets. Game laun
 are installed only by the final package; the upstream shared-config scripts are
 not installed in the heavy output.
 
-The GUI uses Vulkan by default and also includes OpenGL. Select a backend with
-`asterbound -renderer vulkan` or `asterbound -renderer opengl`; the explicit
-flag takes precedence over `ASTERBOUND_RENDERER`. Both use the same package.
+The GUI is Vulkan-only and requires Vulkan 1.3 with dynamic rendering. There is
+no OpenGL fallback or renderer selector. Packaging follows upstream's libcurl and
+libspng dependencies and pins xxHash headers to the required exact version `0.8.3`,
+using the caller's package recipe. The obsolete CPR adapter has been removed.
 
 This is not a freely licensed replacement for the commercial game: the pinned
 source does not grant a top-level license. Consult its installed
@@ -245,5 +243,6 @@ NIXPKGS_ALLOW_UNFREE=1 nix build --impure \
   .#asterbound.tests.launcher .#asterbound.tests.driver-initialization --no-link
 ```
 
-The driver regression exercises real Mesa/LLVM initialization without commercial
-assets or a running display.
+The driver regression runs the engine's Vulkan pixel and synchronization-validation
+tests with Mesa lavapipe on an authenticated private Xvfb with GLX disabled. It
+requires no commercial assets or existing display and rejects skipped tests.
