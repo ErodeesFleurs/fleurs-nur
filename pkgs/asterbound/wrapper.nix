@@ -92,9 +92,8 @@ stdenvNoCC.mkDerivation {
     tests.driver-initialization = runCommand "asterbound-driver-initialization" {
       nativeBuildInputs = [ python3 xorg-server ];
     } ''
-      export LD_LIBRARY_PATH=${lib.getLib mesa}/lib
-      export VK_DRIVER_FILES=${lib.getLib mesa}/share/vulkan/icd.d/lvp_icd.${stdenvNoCC.hostPlatform.parsed.cpu.name}.json
-      export VK_LAYER_PATH=${vulkan-validation-layers}/share/vulkan/explicit_layer.d
+      export ASTERBOUND_MESA_LIB=${lib.getLib mesa}/lib
+      export ASTERBOUND_TEST_VK_LAYER_PATH=${vulkan-validation-layers}/share/vulkan/explicit_layer.d
       # Exercise the real engine and Mesa/LLVM with synchronization validation,
       # on an authenticated private Xvfb with GLX disabled and no commercial assets.
       python ${game.src}/scripts/ci/linux/with-test-display.py \
