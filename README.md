@@ -79,11 +79,11 @@ Available options
 ## Asterbound packaging
 
 The engine is pinned to [ErodeesFleurs/Asterbound](https://github.com/ErodeesFleurs/Asterbound)
-at full revision `7abfca06a2876449fffca8381aaa293cb55408d1`,
-with source hash `sha256-XtUa8m9x0UyvTvI4O7b/JwlmhPolkRG2wblLRahvbsA=`.
+at full revision `742cf3bc347e78af2ccfb333a02a29048a19ae1e`,
+with source hash `sha256-nviMkB6R/OsvH9ydr4iRqzMcPIAcXJb6rp/UIcTISJg=`.
 `pkgs/asterbound/game.nix` defines the source pin. The pinned source's
-`version.json` records the independent product version `0.1.6.3`, bundled asset
-version `0.1.6.3`, and base Starbound version `1.4.4`; these are not interchangeable.
+`version.json` records the independent product version `0.1.7.0`, bundled asset
+version `0.1.7.0`, and base Starbound version `1.4.4`; these are not interchangeable.
 The package version is read by upstream `nix/asterbound.nix`, not duplicated in
 the wrapper. Packaging imports that source's `nix/dependencies.nix` and
 `nix/asterbound.nix` with the caller's nixpkgs rather than maintaining a second

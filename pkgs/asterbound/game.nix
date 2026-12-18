@@ -1,12 +1,12 @@
 { pkgs, fetchFromGitHub }:
 
 let
-  rev = "7abfca06a2876449fffca8381aaa293cb55408d1";
+  rev = "742cf3bc347e78af2ccfb333a02a29048a19ae1e";
   src = fetchFromGitHub {
     owner = "ErodeesFleurs";
     repo = "Asterbound";
     inherit rev;
-    hash = "sha256-XtUa8m9x0UyvTvI4O7b/JwlmhPolkRG2wblLRahvbsA=";
+    hash = "sha256-nviMkB6R/OsvH9ydr4iRqzMcPIAcXJb6rp/UIcTISJg=";
   };
   dependencies = import "${src}/nix/dependencies.nix" { inherit pkgs; };
   # The engine inlines xxHash and requires these exact headers.
