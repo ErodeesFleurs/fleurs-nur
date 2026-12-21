@@ -1,14 +1,46 @@
-{ pkgs, fetchFromGitHub }:
+{ pkgs, fetchFromGitHub, fetchurl }:
 
 let
-  rev = "a1f68c4ed01d8e5e0179c015bc803806e38262b9";
+  rev = "5abb4bdc4faf4d995964570178e4e21ab7d2ff80";
   src = fetchFromGitHub {
     owner = "ErodeesFleurs";
     repo = "Asterbound";
     inherit rev;
-    hash = "sha256-nAdkP9jHa7XS/dfXyVAAQFAYv2iRXzCU1GsC8vvU0Y4=";
+    hash = "sha256-JI5JTYpM/10STqh9dQU8ElwuRlYAJmKOdB8DfqgL1+8=";
   };
-  dependencies = import "${src}/nix/dependencies.nix" { inherit pkgs; };
+  # Upstream nix/compiler.nix takes xclang 23.1.7.1 from the clice overlay;
+  # callers of this package may not have that overlay, so fetch its release.
+  xclang = pkgs.stdenvNoCC.mkDerivation {
+    pname = "xclang";
+    version = "23.1.7.1";
+    src = fetchurl {
+      url =
+        {
+          x86_64-linux = "https://github.com/clice-io/xclang/releases/download/23.1.7.1/xclang-23.1.7.1-x86_64-unknown-linux-musl.tar.xz";
+          aarch64-linux = "https://github.com/clice-io/xclang/releases/download/23.1.7.1/xclang-23.1.7.1-aarch64-unknown-linux-musl.tar.xz";
+        }
+        .${pkgs.stdenvNoCC.hostPlatform.system};
+      hash =
+        {
+          x86_64-linux = "sha256-3PciVp/Oq0bVCpXtw8aJMg0kup9Rnui+EXwQ1Mv0vs8=";
+          aarch64-linux = "sha256-0TR6TCLXeDydIN4mOitkMHirW4wu22CkB+5vXEPvvO8=";
+        }
+        .${pkgs.stdenvNoCC.hostPlatform.system};
+    };
+    sourceRoot = "xclang";
+    dontConfigure = true;
+    dontBuild = true;
+    dontFixup = true;
+    installPhase = ''
+      runHook preInstall
+      mkdir -p "$out"
+      cp -a . "$out/"
+      runHook postInstall
+    '';
+  };
+  dependencies = import "${src}/nix/dependencies.nix" {
+    pkgs = pkgs.extend (_: _: { inherit xclang; });
+  };
   # The engine inlines xxHash and requires these exact headers.
   xxhash = pkgs.xxhash.overrideAttrs (_: rec {
     version = "0.8.3";
@@ -22,7 +54,7 @@ let
   });
 in
 # Keep the compiler, static C++ dependencies, Lua patches and checks together.
-# Replacing upstream's whole CMakeLists breaks its C++23/runtime contract.
+# Replacing upstream's whole CMakeLists breaks its C++26/runtime contract.
 (pkgs.callPackage "${src}/nix/asterbound.nix" {
   inherit src dependencies xxhash;
   stdenv = dependencies.stdenv;

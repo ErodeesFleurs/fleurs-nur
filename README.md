@@ -79,19 +79,20 @@ Available options
 ## Asterbound packaging
 
 The engine is pinned to [ErodeesFleurs/Asterbound](https://github.com/ErodeesFleurs/Asterbound)
-at full revision `a1f68c4ed01d8e5e0179c015bc803806e38262b9`,
-with source hash `sha256-nAdkP9jHa7XS/dfXyVAAQFAYv2iRXzCU1GsC8vvU0Y4=`.
+at full revision `5abb4bdc4faf4d995964570178e4e21ab7d2ff80`,
+with source hash `sha256-JI5JTYpM/10STqh9dQU8ElwuRlYAJmKOdB8DfqgL1+8=`.
 `pkgs/asterbound/game.nix` defines the source pin. The pinned source's
-`version.json` records the independent product version `0.1.7.2`, bundled asset
-version `0.1.7.2`, and base Starbound version `1.4.4`; these are not interchangeable.
+`version.json` records the independent product version `0.1.7.3`, bundled asset
+version `0.1.7.3`, and base Starbound version `1.4.4`; these are not interchangeable.
 The package version is read by upstream `nix/asterbound.nix`, not duplicated in
 the wrapper. Packaging imports that source's `nix/dependencies.nix` and
 `nix/asterbound.nix` with the caller's nixpkgs rather than maintaining a second
 dependency/build recipe.
-With CMake 4.5 or newer, upstream supplies the same xclang toolchain's
+The build defaults to C++26 and requires xclang 23.1.7.1. Upstream takes xclang
+from the clice overlay, so `game.nix` fetches the same pinned release for callers
+without that overlay. With CMake 4.5 or newer, upstream supplies the toolchain's
 standard-library module manifest, the sole `std` BMI and glibc header shims itself;
-packaging does not patch `StarStd.cmake` or inject module flags. Older CMake keeps
-upstream's manual provider.
+packaging does not patch `StarStd.cmake` or inject module flags.
 The wrapper's `passthru.heavy` exposes raw binaries, tools and assets. Game launchers
 are installed only by the final package; the upstream shared-config scripts are
 not installed in the heavy output.
