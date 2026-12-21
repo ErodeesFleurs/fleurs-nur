@@ -1,12 +1,12 @@
 { pkgs, fetchFromGitHub }:
 
 let
-  rev = "742cf3bc347e78af2ccfb333a02a29048a19ae1e";
+  rev = "a1f68c4ed01d8e5e0179c015bc803806e38262b9";
   src = fetchFromGitHub {
     owner = "ErodeesFleurs";
     repo = "Asterbound";
     inherit rev;
-    hash = "sha256-nviMkB6R/OsvH9ydr4iRqzMcPIAcXJb6rp/UIcTISJg=";
+    hash = "sha256-nAdkP9jHa7XS/dfXyVAAQFAYv2iRXzCU1GsC8vvU0Y4=";
   };
   dependencies = import "${src}/nix/dependencies.nix" { inherit pkgs; };
   # The engine inlines xxHash and requires these exact headers.
@@ -20,7 +20,6 @@ let
       hash = "sha256-h6kohM+NxvQ89R9NEXZcYBG2wPOuB4mcyPfofKrx9wQ=";
     };
   });
-  cmakeNativeStd = pkgs.lib.versionAtLeast pkgs.cmake.version "4.5";
 in
 # Keep the compiler, static C++ dependencies, Lua patches and checks together.
 # Replacing upstream's whole CMakeLists breaks its C++23/runtime contract.
@@ -35,33 +34,14 @@ in
     postPatch = (old.postPatch or "") + ''
       substituteInPlace source/test/CMakeLists.txt \
         --replace-fail \
-'target_compile_definitions(renderer_regression_tests PRIVATE
-    "STAR_BUNDLED_FONTS=\"''${PROJECT_SOURCE_DIR}/../assets/asterbound\"")' \
-'target_compile_definitions(renderer_regression_tests PRIVATE
-    "STAR_BUNDLED_FONTS=\"${builtins.placeholder "out"}/share/asterbound/assets/asterbound\"")'
-    '' + pkgs.lib.optionalString cmakeNativeStd ''
-      substituteInPlace cmake/StarStd.cmake \
-        --replace-fail 'add_library(star_std STATIC)
-target_sources(star_std PUBLIC FILE_SET CXX_MODULES
-  BASE_DIRS "''${std_module_directory}" FILES "''${std_module_source}")
-# std is a standard-library module, not a project-defined reserved name.
-target_compile_options(star_std PRIVATE -Wno-reserved-module-identifier)
-target_link_libraries(star_std PRIVATE star_build_config)
-# Clang requires standard-library BMIs and their importers to agree on these
-# language features, including importers that do not link star_build_config.
-target_compile_options(star_std PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:-fno-rtti;-fno-exceptions>")
-set_target_properties(star_std PROPERTIES CXX_SCAN_FOR_MODULES ON)' \
-        'add_library(star_std INTERFACE)
-target_compile_options(star_std INTERFACE "$<$<COMPILE_LANGUAGE:CXX>:-fno-rtti;-fno-exceptions>")'
-    '';
-    # CMake 4.5 discovers import std itself; use the same xclang manifest,
-    # with only one BMI provider and the project's existing glibc header shims.
-    cmakeFlags = (old.cmakeFlags or [ ]) ++ pkgs.lib.optionals cmakeNativeStd [
-      (pkgs.lib.cmakeFeature "CMAKE_CXX_STDLIB_MODULES_JSON"
-        "${dependencies.stdenv.cc.bundledRuntime}/${dependencies.stdenv.hostPlatform.config}/usr/lib/libc++.modules.json")
-    ];
-    preConfigure = (old.preConfigure or "") + pkgs.lib.optionalString cmakeNativeStd ''
-      export CXXFLAGS="''${CXXFLAGS-} -isystem ${src}/cmake/standard_headers"
+'  target_compile_definitions(
+    renderer_regression_tests
+    PRIVATE "STAR_BUNDLED_FONTS=\"''${PROJECT_SOURCE_DIR}/../assets/asterbound\""
+  )' \
+'  target_compile_definitions(
+    renderer_regression_tests
+    PRIVATE "STAR_BUNDLED_FONTS=\"${placeholder "out"}/share/asterbound/assets/asterbound\""
+  )'
     '';
     # Upstream exports every executable symbol. Its static mimalloc new operators
     # then interpose on Mesa/LLVM's libstdc++ without matching scalar deletes,
@@ -79,7 +59,7 @@ target_compile_options(star_std INTERFACE "$<$<COMPILE_LANGUAGE:CXX>:-fno-rtti;-
       rm "$out/bin/asterbound" "$out/bin/asterbound_server"
     '';
     meta =
-      builtins.removeAttrs old.meta [ "mainProgram" ]
+      removeAttrs old.meta [ "mainProgram" ]
       // {
         homepage = "https://github.com/ErodeesFleurs/Asterbound";
       }

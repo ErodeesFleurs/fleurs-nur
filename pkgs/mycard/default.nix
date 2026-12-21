@@ -1,5 +1,4 @@
 {
-  lib,
   appimageTools,
   fetchurl,
   writeText,
@@ -102,7 +101,7 @@ appimageTools.wrapType2 {
       $out/share/icons/hicolor/512x512/apps/mycard.png
   '';
 
-  meta = with lib; {
+  meta =   {
     description = "MyCard launcher for Yu-Gi-Oh! and other games";
     homepage = "https://mycard.world";
     platforms = [ "x86_64-linux" ];
