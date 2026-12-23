@@ -79,8 +79,8 @@ Available options
 ## Asterbound packaging
 
 The engine is pinned to [ErodeesFleurs/Asterbound](https://github.com/ErodeesFleurs/Asterbound)
-at full revision `f35d77652aa1b7a5b329c96e357b8d84938e3269`,
-with source hash `sha256-+wDWTsqeDBPB8ccETRS7/l7ZE62tfHxt5WBB/CYOiHE=`.
+at full revision `b9a9c782327d40971c2a732b53c43c2995999fa0`,
+with source hash `sha256-fEGqsrvCE2EvEgyJeZMFPjxyWz2hajG1secPoujYEqc=`.
 `pkgs/asterbound/game.nix` defines the source pin. The pinned source's
 `version.json` records the independent product version `0.1.7.4`, bundled asset
 version `0.1.7.4`, and base Starbound version `1.4.4`; these are not interchangeable.

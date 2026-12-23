@@ -1,12 +1,12 @@
 { pkgs, fetchFromGitHub, fetchurl }:
 
 let
-  rev = "f35d77652aa1b7a5b329c96e357b8d84938e3269";
+  rev = "b9a9c782327d40971c2a732b53c43c2995999fa0";
   src = fetchFromGitHub {
     owner = "ErodeesFleurs";
     repo = "Asterbound";
     inherit rev;
-    hash = "sha256-+wDWTsqeDBPB8ccETRS7/l7ZE62tfHxt5WBB/CYOiHE=";
+    hash = "sha256-fEGqsrvCE2EvEgyJeZMFPjxyWz2hajG1secPoujYEqc=";
   };
   # Upstream nix/compiler.nix takes xclang 23.1.7.1 from the clice overlay;
   # callers of this package may not have that overlay, so fetch its release.
