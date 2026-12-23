@@ -1,12 +1,12 @@
 { pkgs, fetchFromGitHub, fetchurl }:
 
 let
-  rev = "b9a9c782327d40971c2a732b53c43c2995999fa0";
+  rev = "0ead54d3921af2131b4d712c59d05ab113f8caf5";
   src = fetchFromGitHub {
     owner = "ErodeesFleurs";
     repo = "Asterbound";
     inherit rev;
-    hash = "sha256-fEGqsrvCE2EvEgyJeZMFPjxyWz2hajG1secPoujYEqc=";
+    hash = "sha256-C3On8gJ5/ozmrYK7TCiSD0hShnPXx0L0ukBI8Mc2yqU=";
   };
   # Upstream nix/compiler.nix takes xclang 23.1.7.1 from the clice overlay;
   # callers of this package may not have that overlay, so fetch its release.
@@ -41,22 +41,12 @@ let
   dependencies = import "${src}/nix/dependencies.nix" {
     pkgs = pkgs.extend (_: _: { inherit xclang; });
   };
-  # The engine inlines xxHash and requires these exact headers.
-  xxhash = pkgs.xxhash.overrideAttrs (_: rec {
-    version = "0.8.3";
-    cmakeDir = "../cmake_unofficial";
-    src = fetchFromGitHub {
-      owner = "Cyan4973";
-      repo = "xxHash";
-      tag = "v${version}";
-      hash = "sha256-h6kohM+NxvQ89R9NEXZcYBG2wPOuB4mcyPfofKrx9wQ=";
-    };
-  });
+
 in
 # Keep the compiler, static C++ dependencies, Lua patches and checks together.
 # Replacing upstream's whole CMakeLists breaks its C++26/runtime contract.
 (pkgs.callPackage "${src}/nix/asterbound.nix" {
-  inherit src dependencies xxhash;
+  inherit src dependencies;
   stdenv = dependencies.stdenv;
   sourceIdentifier = builtins.substring 0 7 rev;
   steamSupport = pkgs.stdenv.hostPlatform.isx86_64;

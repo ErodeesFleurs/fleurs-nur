@@ -79,11 +79,11 @@ Available options
 ## Asterbound packaging
 
 The engine is pinned to [ErodeesFleurs/Asterbound](https://github.com/ErodeesFleurs/Asterbound)
-at full revision `b9a9c782327d40971c2a732b53c43c2995999fa0`,
-with source hash `sha256-fEGqsrvCE2EvEgyJeZMFPjxyWz2hajG1secPoujYEqc=`.
+at full revision `0ead54d3921af2131b4d712c59d05ab113f8caf5`,
+with source hash `sha256-C3On8gJ5/ozmrYK7TCiSD0hShnPXx0L0ukBI8Mc2yqU=`.
 `pkgs/asterbound/game.nix` defines the source pin. The pinned source's
-`version.json` records the independent product version `0.1.7.4`, bundled asset
-version `0.1.7.4`, and base Starbound version `1.4.4`; these are not interchangeable.
+`version.json` records the independent product version `0.1.7.5`, bundled asset
+version `0.1.7.5`, and base Starbound version `1.4.4`; these are not interchangeable.
 The package version is read by upstream `nix/asterbound.nix`, not duplicated in
 the wrapper. Packaging imports that source's `nix/dependencies.nix` and
 `nix/asterbound.nix` with the caller's nixpkgs rather than maintaining a second
@@ -99,9 +99,9 @@ not installed in the heavy output.
 
 The GUI is Vulkan-only and requires Vulkan 1.3 with dynamic rendering. There is
 no OpenGL fallback or renderer selector. Packaging follows upstream's libcurl,
-libspng and Vulkan Memory Allocator dependencies and pins xxHash headers to the
-required exact version `0.8.3`, using the caller's package recipe. The obsolete
-CPR adapter has been removed.
+libspng and Vulkan Memory Allocator dependencies; upstream `nix/dependencies.nix`
+now pins its own xxHash 0.8.4, zstd, curl, libsodium and libjpeg-turbo recipes.
+The obsolete CPR adapter has been removed.
 
 This is not a freely licensed replacement for the commercial game: the pinned
 source does not grant a top-level license. Consult its installed
