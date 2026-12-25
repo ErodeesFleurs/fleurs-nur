@@ -8,6 +8,7 @@
   writeText,
   makeDesktopItem,
   python3,
+  replaceVarsWith,
   runCommand,
   mesa,
   xorg-server,
@@ -23,6 +24,14 @@
 
 let
   game = callPackage ./game.nix { };
+  # Upstream ships the migration command separately from the engine.
+  importer = replaceVarsWith {
+    name = "asterbound-import-openstarbound";
+    src = "${game.src}/nix/import-openstarbound.py";
+    replacements.python = "${python3}/bin/python3";
+    dir = "bin";
+    isExecutable = true;
+  };
   defaults = writeText "asterbound-paths.json" (builtins.toJSON {
     inherit starboundAssetsPath storageDir logDir modDir extraAssetDirs;
   });
@@ -47,7 +56,7 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     mkdir -p "$out/bin" "$out/share"
     # Share binaries/assets instead of copying the heavy build into every override.
-    ln -s ${game}/bin/* "$out/bin/"
+    ln -s ${game}/bin/* ${importer}/bin/* "$out/bin/"
     ln -s ${game}/share/asterbound "$out/share/asterbound"
     ln -s ${game}/share/doc "$out/share/doc"
     for binary in asterbound asterbound_server; do

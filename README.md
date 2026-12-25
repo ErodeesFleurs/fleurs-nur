@@ -79,11 +79,11 @@ Available options
 ## Asterbound packaging
 
 The engine is pinned to [ErodeesFleurs/Asterbound](https://github.com/ErodeesFleurs/Asterbound)
-at full revision `0ead54d3921af2131b4d712c59d05ab113f8caf5`,
-with source hash `sha256-C3On8gJ5/ozmrYK7TCiSD0hShnPXx0L0ukBI8Mc2yqU=`.
+at full revision `99417c5b59c279300c4e98a077c5fa7bf084210c`,
+with source hash `sha256-EUphD7X/x3Rz9BnNvVxlNUwEosQQKxaKi03ULM99x74=`.
 `pkgs/asterbound/game.nix` defines the source pin. The pinned source's
-`version.json` records the independent product version `0.1.7.5`, bundled asset
-version `0.1.7.5`, and base Starbound version `1.4.4`; these are not interchangeable.
+`version.json` records the independent product version `0.1.8.0`, bundled asset
+version `0.1.8.0`, and base Starbound version `1.4.4`; these are not interchangeable.
 The package version is read by upstream `nix/asterbound.nix`, not duplicated in
 the wrapper. Packaging imports that source's `nix/dependencies.nix` and
 `nix/asterbound.nix` with the caller's nixpkgs rather than maintaining a second
@@ -93,9 +93,10 @@ from the clice overlay, so `game.nix` fetches the same pinned release for caller
 without that overlay. With CMake 4.5 or newer, upstream supplies the toolchain's
 standard-library module manifest, the sole `std` BMI and glibc header shims itself;
 packaging does not patch `StarStd.cmake` or inject module flags.
-The wrapper's `passthru.heavy` exposes raw binaries, tools and assets. Game launchers
-are installed only by the final package; the upstream shared-config scripts are
-not installed in the heavy output.
+The wrapper's `passthru.heavy` exposes raw binaries, tools and assets. Only the
+final package provides the game launchers and `asterbound-import-openstarbound`.
+The upstream shared-config launchers are not installed in the heavy output.
+The package includes `json_tool` and `json_editor`, plus `mod_uploader` on x86_64.
 
 The GUI is Vulkan-only and requires Vulkan 1.3 with dynamic rendering. There is
 no OpenGL fallback or renderer selector. Packaging follows upstream's libcurl,
