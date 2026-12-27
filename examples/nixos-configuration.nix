@@ -161,7 +161,7 @@
   # Asterbound and the upstream SDK derivation need selective unfree permission.
   # Steam itself needs separate permission if enabled; commercial assets are not included.
   nixpkgs.config.allowUnfreePredicate = p:
-    builtins.elem (pkgs.lib.getName p) [ "asterbound" "openstarbound-sdks" ];
+    builtins.elem (pkgs.lib.getName p) [ "asterbound" "asterbound-sdks" ];
 
   # Install useful gaming utilities
   # environment.systemPackages = with pkgs; [

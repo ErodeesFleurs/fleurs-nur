@@ -73,7 +73,7 @@ jobs:
               let
                 pkgs = import <nixpkgs> {
                   config.allowUnfreePredicate = pkg:
-                    builtins.elem (pkgs.lib.getName pkg) [ "asterbound" "openstarbound-sdks" ];
+                    builtins.elem (pkgs.lib.getName pkg) [ "asterbound" "asterbound-sdks" ];
                 };
                 packages = pkgs.lib.filterAttrs (_: pkg: pkgs.lib.isDerivation pkg) (
                   import ./. { inherit pkgs; }

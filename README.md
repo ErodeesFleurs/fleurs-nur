@@ -79,11 +79,11 @@ Available options
 ## Asterbound packaging
 
 The engine is pinned to [ErodeesFleurs/Asterbound](https://github.com/ErodeesFleurs/Asterbound)
-at full revision `03b9207796729a0b5469acfb314551516775b2ee`,
-with source hash `sha256-Cc70iE/Cbbt/VhtIioB59I2oN8aQfttOMgwWDnOI1KI=`.
+at full revision `4c2c6e789029140d13f2677c7db6f2d728ac470c`,
+with source hash `sha256-VdfsmuOr2CUlTo1CBCikM/OlZbPze6e7Ev9Fi3l1L/w=`.
 `pkgs/asterbound/game.nix` defines the source pin. The pinned source's
-`version.json` records the independent product version `0.1.8.2`, bundled asset
-version `0.1.8.2`, and base Starbound version `1.4.4`; these are not interchangeable.
+`version.json` records the independent product version `0.1.8.3`, bundled asset
+version `0.1.8.3`, and base Starbound version `1.4.4`; these are not interchangeable.
 The package version is read by upstream `nix/asterbound.nix`, not duplicated in
 the wrapper. Packaging imports that source's `nix/dependencies.nix` and
 `nix/asterbound.nix` with the caller's nixpkgs rather than maintaining a second
@@ -115,8 +115,8 @@ as described below, or configure an existing installation's assets path, for exa
 an explicit option, not an automatic fallback.
 
 On x86_64, Steam integration is enabled and Discord integration is off by default.
-The caller's unfree allowlist must include `[ "asterbound" "openstarbound-sdks" ]`;
-the upstream SDK derivation intentionally retains the name `openstarbound-sdks`.
+The caller's unfree allowlist must include `[ "asterbound" "asterbound-sdks" ]`.
+When upgrading to 0.1.8.3, replace `openstarbound-sdks` with `asterbound-sdks`.
 A global `allowUnfree = true` is not required. SDK versions follow the engine
 source pin: editing another local engine checkout does not update the published
 package. Enabling Discord in the upstream build requires your own positive decimal

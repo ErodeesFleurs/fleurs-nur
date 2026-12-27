@@ -18,7 +18,7 @@
     let
       system = "x86_64-linux";
       allowAsterbound = p:
-        builtins.elem (nixpkgs.lib.getName p) [ "asterbound" "openstarbound-sdks" ];
+        builtins.elem (nixpkgs.lib.getName p) [ "asterbound" "asterbound-sdks" ];
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfreePredicate = allowAsterbound;

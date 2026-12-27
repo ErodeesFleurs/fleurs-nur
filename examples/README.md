@@ -18,7 +18,7 @@ nixpkgs configuration (Steam integration is on; Discord is off by default):
 
 ```nix
 nixpkgs.config.allowUnfreePredicate = p:
-  builtins.elem (pkgs.lib.getName p) [ "asterbound" "openstarbound-sdks" ];
+  builtins.elem (pkgs.lib.getName p) [ "asterbound" "asterbound-sdks" ];
 ```
 
 ARM64 uses no proprietary SDKs.
