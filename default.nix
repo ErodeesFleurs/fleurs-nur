@@ -10,33 +10,7 @@
   pkgs ? import <nixpkgs> { },
 }:
 
-let
-  inherit (pkgs) lib;
-
-  # Auto-discover all packages in pkgs/ directory
-  # Each subdirectory with a default.nix is treated as a package
-  discoverPackages =
-    let
-      pkgsDir = ./pkgs;
-      entries = builtins.readDir pkgsDir;
-
-      # Filter to only directories that contain default.nix
-      validPackages = lib.filterAttrs (
-        name: type: type == "directory" && builtins.pathExists (pkgsDir + "/${name}/default.nix")
-      ) entries;
-
-      # Create attrset of packages by calling each with callPackage
-      packageSet = lib.mapAttrs (name: _: pkgs.callPackage (pkgsDir + "/${name}") { }) validPackages;
-    in
-    # Drop packages whose meta.platforms exclude this system. `nix flake check
-    # --all-systems` forces .drvPath of every packages.<system> entry, and
-    # nixpkgs refuses to evaluate a package that is not available on the
-    # requested hostPlatform (e.g. the x86_64-only mycard/uudeck binaries when
-    # evaluating aarch64-linux), which would fail CI.
-    lib.filterAttrs (_: pkg: lib.meta.availableOn pkgs.stdenv.hostPlatform pkg) packageSet;
-
-in
-discoverPackages
+import ./pkgs pkgs
 // {
   # The `modules` and `homeModules` names are special (not packages);
   # everything else is auto-discovered from pkgs/ above.

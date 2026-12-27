@@ -38,6 +38,6 @@ stdenv.mkDerivation rec {
   '';
   meta = {
     description = "NetEase UU game accelerator plugin for Steam Deck (prebuilt x86_64 binary)";
-    platforms = [ "x86_64-linux" ];
+    platforms = import ./platforms.nix;
   };
 }

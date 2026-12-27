@@ -50,6 +50,10 @@ environment.systemPackages = with pkgs.nur.repos.fleurs; [
 
 ### As Overlay
 
+The overlay exposes packages directly on `pkgs` without loading their build
+definitions until requested. On x86_64 Linux it provides `asterbound`, `imgui`,
+`mycard` and `uudeck`; on ARM64 Linux it provides `asterbound` and `imgui`.
+
 ```nix
 {
   nixpkgs.overlays = [
@@ -231,8 +235,8 @@ automatically update or deploy the package.
 
 The imported build definitions require import-from-derivation (IFD), enabled by
 this repository's CI. Evaluation uses
-`nix-instantiate --eval --strict --json --read-write-mode` to force every package's
-`drvPath` and `meta`, excluding module sets, while retaining restricted evaluation.
+`nix-instantiate --eval --strict --json --read-write-mode` to check each package
+both directly and through the nixpkgs overlay, with restricted evaluation enabled.
 Write access to the Nix store is required to register IFD source derivations in a
 cold store; a read-only `nix-env -qa` query can fail with `.drv is not valid`.
 Both x86_64-linux and aarch64-linux are supported; the caller must supply a recent

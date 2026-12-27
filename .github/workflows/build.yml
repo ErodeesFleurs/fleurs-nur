@@ -71,15 +71,21 @@ jobs:
             -I "$PWD" \
             --expr '
               let
-                pkgs = import <nixpkgs> {
-                  config.allowUnfreePredicate = pkg:
-                    builtins.elem (pkgs.lib.getName pkg) [ "asterbound" "asterbound-sdks" ];
+                config.allowUnfreePredicate = pkg:
+                  builtins.elem (pkgs.lib.getName pkg) [ "asterbound" "asterbound-sdks" ];
+                pkgs = import <nixpkgs> { inherit config; };
+                overlaid = import <nixpkgs> {
+                  inherit config;
+                  overlays = [ (import ./overlay.nix) ];
                 };
                 packages = pkgs.lib.filterAttrs (_: pkg: pkgs.lib.isDerivation pkg) (
                   import ./. { inherit pkgs; }
                 );
               in
-              builtins.mapAttrs (_: pkg: { inherit (pkg) drvPath meta; }) packages
+              builtins.mapAttrs (name: pkg: {
+                inherit (pkg) drvPath meta;
+                overlayDrvPath = (builtins.getAttr name overlaid).drvPath;
+              }) packages
             '
       - name: Flake check
         run: NIXPKGS_ALLOW_UNFREE=1 nix flake check --impure --all-systems

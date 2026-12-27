@@ -104,7 +104,7 @@ appimageTools.wrapType2 {
   meta =   {
     description = "MyCard launcher for Yu-Gi-Oh! and other games";
     homepage = "https://mycard.world";
-    platforms = [ "x86_64-linux" ];
+    platforms = import ./platforms.nix;
     mainProgram = "mycard";
   };
 }
